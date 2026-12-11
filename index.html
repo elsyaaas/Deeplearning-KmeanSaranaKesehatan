@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Klaster Provinsi Berdasarkan Sarana Kesehatan Desa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f8fb;
+  --surface:#ffffff;
+  --surface-2:#f2f4f8;
+  --fg:#101828;
+  --muted:#667085;
+  --line:#e4e7ec;
+  --line-strong:#d0d5dd;
+  --accent:#155eef;
+  --accent-soft:#eaf1ff;
+  --accent-fg:#ffffff;
+  --okbg:#ecfdf3; --okfg:#067647; --okline:#abefc6;
+  --errbg:#fef3f2; --errfg:#b42318; --errline:#fecdca;
+  --shadow:0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c111d;
+    --surface:#131a27;
+    --surface-2:#1a2231;
+    --fg:#f0f2f5;
+    --muted:#98a2b3;
+    --line:#1f2a3a;
+    --line-strong:#2b3747;
+    --accent:#528bff;
+    --accent-soft:#152445;
+    --accent-fg:#ffffff;
+    --okbg:#0a2a1c; --okfg:#75e0a7; --okline:#124a30;
+    --errbg:#2a1214; --errfg:#fda29b; --errline:#4a1e22;
+    --shadow:0 1px 2px rgba(0,0,0,.4);
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:24px}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+main{max-width:880px;margin:0 auto;padding:48px 24px 72px}
+
+h1{
+  font-size:clamp(1.5rem,4vw,2rem);line-height:1.25;letter-spacing:-.02em;
+  font-weight:800;margin:0 0 .6rem;color:var(--fg);
+}
+.lead{color:var(--muted);font-size:.95rem;margin:0 0 8px}
+h2{
+  font-size:1.15rem;font-weight:700;letter-spacing:-.01em;color:var(--fg);
+  margin:2.6rem 0 1rem;
+}
+.cap{color:var(--muted);font-size:.85rem;margin:0 0 4px}
+label{
+  display:block;font-size:.8rem;margin-bottom:.35rem;
+  color:var(--fg);font-weight:600;letter-spacing:.01em;
+}
+select{
+  appearance:none;-webkit-appearance:none;
+  background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23667085' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  color:var(--fg);border:1px solid var(--line-strong);border-radius:10px;
+  padding:9px 38px 9px 12px;font:inherit;font-size:.9rem;font-weight:500;
+  width:100%;max-width:300px;cursor:pointer;outline:none;
+  transition:border-color .15s, box-shadow .15s;box-shadow:var(--shadow);
+}
+select:hover{border-color:#98a2b3}
+select:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+
+.up{
+  border:1.5px dashed var(--line-strong);background:var(--surface);
+  border-radius:14px;padding:22px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between;
+  transition:border-color .15s, background .15s, box-shadow .15s;
+  box-shadow:var(--shadow);
+}
+.up:hover{border-color:var(--accent)}
+.up.drag{border-color:var(--accent);background:var(--accent-soft)}
+.up .hint{display:flex;flex-direction:column;gap:2px}
+.up .hint span{font-weight:600;font-size:.95rem}
+.up .hint small{color:var(--muted);font-size:.8rem}
+
+.fchip{
+  display:none;align-items:center;gap:10px;margin-top:10px;
+  background:var(--surface-2);border:1px solid var(--line);
+  border-radius:10px;padding:10px 14px;font-size:.88rem;
+}
+.fchip small{color:var(--muted)}
+.fchip b{margin-left:auto;cursor:pointer;color:var(--muted);font-weight:700;font-size:1.1rem;line-height:1}
+.fchip b:hover{color:var(--errfg)}
+
+.err{
+  display:none;margin-top:12px;background:var(--errbg);color:var(--errfg);
+  padding:12px 14px;border-radius:10px;font-size:.88rem;
+  border:1px solid var(--errline);
+}
+.ok{
+  margin-top:1.2rem;background:var(--okbg);color:var(--okfg);
+  padding:14px 16px;border-radius:10px;font-size:.92rem;
+  border:1px solid var(--okline);font-weight:600;display:none;
+}
+
+.tw{
+  overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin-top:.8rem;
+  background:var(--surface);box-shadow:var(--shadow);
+}
+.tw.scroll{max-height:340px;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:.8rem;min-width:720px}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{
+  background:var(--surface-2);color:var(--muted);
+  font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.04em;
+  position:sticky;top:0;z-index:2;
+  border-bottom:1px solid var(--line-strong);
+}
+th:nth-child(2),td:nth-child(2){text-align:left;white-space:normal;min-width:120px}
+td{font-variant-numeric:tabular-nums;color:var(--fg)}
+td:first-child{color:var(--muted);font-family:"JetBrains Mono",monospace;font-size:.72rem}
+td:last-child,th:last-child{text-align:left}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:var(--surface-2)}
+
+.chart{
+  display:flex;align-items:flex-end;justify-content:space-around;gap:24px;
+  height:210px;padding:0 24px;border-bottom:1px solid var(--line-strong);
+  margin-top:1rem;
+}
+.bar{flex:1;background:var(--accent);border-radius:6px 6px 0 0;position:relative;min-height:2px;transition:height .35s ease}
+.bar span{position:absolute;top:-24px;left:0;right:0;text-align:center;font-size:.82rem;font-weight:700;color:var(--fg)}
+.xl{display:flex;justify-content:space-around;gap:24px;padding:8px 24px 0;font-size:.78rem;color:var(--muted)}
+.xl div{flex:1;text-align:center;font-weight:600;letter-spacing:.02em}
+
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 16px}
+@media (max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.num-inline{
+  display:flex;background:var(--surface);border-radius:10px;overflow:hidden;
+  border:1px solid var(--line-strong);transition:border-color .15s, box-shadow .15s;
+  box-shadow:var(--shadow);
+}
+.num-inline:focus-within{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.num-inline input{
+  flex:1;min-width:0;background:transparent;border:0;color:var(--fg);
+  padding:9px 11px;font:inherit;font-size:.9rem;outline:none;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:500;
+  -moz-appearance:textfield;
+}
+.num-inline input::-webkit-outer-spin-button,.num-inline input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.num-inline button{
+  background:transparent;border:0;color:var(--muted);width:32px;cursor:pointer;
+  font-size:1rem;line-height:1;transition:background .15s, color .15s;
+}
+.num-inline button:hover{background:var(--surface-2);color:var(--accent)}
+
+.go{
+  margin-top:1.2rem;background:var(--surface);color:var(--fg);
+  border:1px solid var(--line-strong);border-radius:10px;
+  padding:9px 18px;font:inherit;font-size:.9rem;font-weight:600;
+  cursor:pointer;transition:all .15s;box-shadow:var(--shadow);
+}
+.go:hover{border-color:var(--accent);color:var(--accent)}
+.go.act{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);box-shadow:0 2px 6px -1px rgba(21,94,239,.4)}
+.go.act:hover{color:var(--accent-fg);filter:brightness(1.05)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:1.2rem}
+.btns .go{margin:0}
+
+.kctl{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.kctl label{display:inline;margin:0}
+#ksel{width:auto;max-width:none;padding:6px 32px 6px 10px;font-size:.85rem}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+@media (max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi,.card{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:14px 18px;box-shadow:var(--shadow);
+}
+.kpi b{
+  display:block;font-size:1.3rem;font-weight:700;color:var(--fg);
+  font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:-.02em;
+}
+.kpi span{font-size:.75rem;color:var(--muted);font-weight:500}
+.card .ct{margin:0 0 8px;font-size:.78rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+.card svg{width:100%;height:auto;display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.two{grid-template-columns:1fr}}
+
+.ax{stroke:var(--line-strong);stroke-width:1}
+.tl{fill:var(--muted);font-size:12px;font-family:"Plus Jakarta Sans",sans-serif}
+.tv{fill:var(--fg);font-size:12px;font-weight:600;font-family:"JetBrains Mono",monospace}
+.sel{fill:var(--accent)}
+.dim{fill:var(--accent);opacity:.22}
+.pl{fill:var(--fg);font-size:12px;font-weight:500}
+
+#result{display:none}
+#kwrap,#pclu,#pvis{display:none}
+#kwrap{margin-top:1.4rem}
+hr{border:0;border-top:1px solid var(--line);margin:2rem 0 0}
+summary{cursor:pointer}
+summary h2{display:inline-block;margin-left:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Pengelompokan Provinsi di Indonesia Berdasarkan Ketersediaan Sarana Kesehatan Desa Menggunakan Algoritma K-Means</h1>
+<p class="lead">Aplikasi ini mengelompokkan provinsi berdasarkan jumlah desa/kelurahan yang memiliki sarana kesehatan menggunakan K-Means Clustering.</p>
+<hr>
+
+<h2>Upload Dataset</h2>
+<label>Upload file Excel hasil penelitian</label>
+<div class="up" id="up">
+  <div class="hint"><span>Tarik dan lepas file di sini</span><small>.xlsx, .xls atau .csv · baris pertama = header, kolom pertama = provinsi</small></div>
+  <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+  <button class="go" style="margin:0" onclick="document.getElementById('file').click()">Browse files</button>
+</div>
+<div class="fchip" id="fchip"></div>
+<div class="err" id="err"></div>
+
+<div id="result">
+  <h2 id="prevh">Data yang diupload</h2>
+  <p class="cap" id="cap"></p>
+  <div class="tw scroll"><table id="prev"></table></div>
+
+  <h2>Hasil pengelompokan provinsi</h2>
+  <label for="filter">Filter kategori</label>
+  <select id="filter">
+    <option value="semua">Semua kategori</option>
+    <option value="Tinggi">Tinggi</option>
+    <option value="Rendah">Rendah</option>
+    <option value="Tersendiri">Tersendiri</option>
+  </select>
+  <div class="tw scroll"><table id="tbl"></table></div>
+
+  <h2>Jumlah provinsi per kategori</h2>
+  <div class="chart" id="chart"></div>
+  <div class="xl" id="xl"></div>
+
+  <h2>Prediksi kategori data baru</h2>
+  <div class="grid" id="form"></div>
+  <div class="btns">
+    <button class="go" id="go">Prediksi</button>
+    <button class="go" id="bclu">Hasil Clustering</button>
+    <button class="go" id="bvis">Visualisasi</button>
+  </div>
+  <div class="ok" id="res"></div>
+
+  <div id="kwrap">
+    <div class="kctl">
+      <label for="ksel">Jumlah cluster (K)</label>
+      <select id="ksel"><option>2</option><option selected>3</option><option>4</option><option>5</option></select>
+      <span class="cap" style="margin:0">StandardScaler · k-means++ · 100 kali restart</span>
+    </div>
+  </div>
+
+  <div id="pclu">
+    <h2>Hasil clustering</h2>
+    <div class="kpis" id="kpi"></div>
+  </div>
+
+  <div id="pvis">
+    <h2>Visualisasi</h2>
+    <div class="two" id="two">
+      <div class="card" id="c1"><p class="ct">Provinsi per cluster</p><svg viewBox="0 0 520 290" id="cbar"></svg></div>
+      <div class="card" id="c2"><p class="ct">Silhouette per K (terpilih disorot)</p><svg viewBox="0 0 520 290" id="sbar"></svg></div>
+    </div>
+    <div class="card" id="c3" style="margin-top:14px">
+      <p class="ct">Sebaran provinsi pada dua komponen utama (PCA, hanya untuk visualisasi)</p>
+      <svg viewBox="0 0 640 410" id="pca"></svg>
+    </div>
+  </div>
+</div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const ORDER=["Tinggi","Rendah","Tersendiri"];
+
+function build(prov,M,FITUR){
+const K=3;
+const D=FITUR.length, N=M.length;
+const mean=Array.from({length:D},(_,j)=>M.reduce((s,r)=>s+r[j],0)/N);
+const std=Array.from({length:D},(_,j)=>Math.sqrt(M.reduce((s,r)=>s+(r[j]-mean[j])**2,0)/N)||1);
+const scale=v=>v.map((x,j)=>(x-mean[j])/std[j]);
+const X=M.map(scale);
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const d2=(a,b)=>a.reduce((s,x,j)=>s+(x-b[j])**2,0);
+function kmeans(X,k,seed){
+  const r=rng(seed);
+  let C=[X[Math.floor(r()*X.length)].slice()];
+  while(C.length<k){
+    const ds=X.map(x=>Math.min(...C.map(c=>d2(x,c))));
+    const tot=ds.reduce((a,b)=>a+b,0);let t=r()*tot,i=0;
+    for(;i<ds.length-1;i++){t-=ds[i];if(t<=0)break}
+    C.push(X[i].slice());
+  }
+  let lab=new Array(X.length).fill(-1);
+  let nit=0;
+  for(let it=0;it<300;it++){
+    nit=it+1;let ch=false;
+    X.forEach((x,i)=>{let b=0,bd=Infinity;C.forEach((c,ci)=>{const d=d2(x,c);if(d<bd){bd=d;b=ci}});if(lab[i]!==b){lab[i]=b;ch=true}});
+    C=C.map((c,ci)=>{const m=X.filter((_,i)=>lab[i]===ci);return m.length?c.map((_,j)=>m.reduce((s,x)=>s+x[j],0)/m.length):c});
+    if(!ch)break;
+  }
+  const inertia=X.reduce((s,x,i)=>s+d2(x,C[lab[i]]),0);
+  return{C,lab,inertia,nit};
+}
+const best=fitK(3);
+const size=[0,0,0];best.lab.forEach(l=>size[l]++);
+const ters=size.indexOf(Math.min(...size));
+const sisa=[0,1,2].filter(c=>c!==ters);
+const cm=c=>best.C[c].reduce((a,b)=>a+b,0)/D;
+const tinggi=cm(sisa[0])>cm(sisa[1])?sisa[0]:sisa[1];
+const rendah=sisa.find(c=>c!==tinggi);
+const NOMOR={[tinggi]:1,[rendah]:2,[ters]:3};
+const KAT={1:"Tinggi",2:"Rendah",3:"Tersendiri"};
+const rows=prov.map((p,i)=>{const c=NOMOR[best.lab[i]];return{i,p,v:M[i],c,k:KAT[c]}});
+function predict(v){let b=0,bd=Infinity;best.C.forEach((c,ci)=>{const d=d2(scale(v),c);if(d<bd){bd=d;b=ci}});return NOMOR[b]}
+const median=j=>{const a=M.map(r=>r[j]).sort((x,y)=>x-y);return Math.trunc(N%2?a[(N-1)/2]:(a[N/2-1]+a[N/2])/2)};
+
+let sel="semua";
+$("filter").value="semua";
+$("cap").textContent="Data: jumlah desa/kelurahan yang memiliki sarana kesehatan. "+N+" provinsi dan "+D+" indikator.";
+
+function fitK(k){let b=null;for(let s=0;s<100;s++){const m=kmeans(X,k,42+s);if(!b||m.inertia<b.inertia)b=m}return b}
+function drawTable(){
+  const h="<tr><th></th><th>Provinsi</th>"+FITUR.map(f=>"<th>"+f+"</th>").join("")+"<th>Cluster</th><th>Kategori</th></tr>";
+  const list=sel==="semua"?rows:rows.filter(r=>r.k===sel);
+  const b=list.map(r=>"<tr><td>"+r.i+"</td><td>"+r.p+"</td>"+r.v.map(x=>"<td>"+x+"</td>").join("")+"<td>"+r.c+"</td><td>"+r.k+"</td></tr>").join("");
+  $("tbl").innerHTML=h+b;
+}
+function drawChart(){
+  const cnt=ORDER.map(o=>rows.filter(r=>r.k===o).length), mx=Math.max(...cnt,1);
+  $("chart").innerHTML=cnt.map(c=>'<div class="bar" style="height:'+(c/mx*100)+'%"><span>'+c+'</span></div>').join("");
+  $("xl").innerHTML=ORDER.map(o=>"<div>"+o+"</div>").join("");
+}
+$("filter").onchange=e=>{sel=e.target.value;drawTable()};
+
+$("form").innerHTML=FITUR.map((f,j)=>'<div><label>'+f+'</label><div class="num-inline"><input type="number" min="0" step="1" id="f'+j+'" value="'+median(j)+'"><button type="button" data-j="'+j+'" data-d="-1">−</button><button type="button" data-j="'+j+'" data-d="1">+</button></div></div>').join("");
+$("form").onclick=e=>{
+  const j=e.target.dataset&&e.target.dataset.j;if(j===undefined)return;
+  const el=$("f"+j);el.value=Math.max(0,(parseInt(el.value)||0)+parseInt(e.target.dataset.d));
+};
+
+function silhouette(lab,k){
+  let tot=0;
+  for(let i=0;i<N;i++){
+    const sum=new Array(k).fill(0),cnt=new Array(k).fill(0);
+    for(let j=0;j<N;j++){if(j!==i){sum[lab[j]]+=Math.sqrt(d2(X[i],X[j]));cnt[lab[j]]++}}
+    if(!cnt[lab[i]])continue;
+    const a=sum[lab[i]]/cnt[lab[i]];let b=Infinity;
+    for(let c=0;c<k;c++)if(c!==lab[i]&&cnt[c])b=Math.min(b,sum[c]/cnt[c]);
+    tot+=(b-a)/Math.max(a,b);
+  }
+  return tot/N;
+}
+function jacobi(A){
+  const n=A.length;A=A.map(r=>r.slice());const V=A.map((_,i)=>A.map((_,j)=>+(i===j)));
+  for(let sw=0;sw<100;sw++){
+    let off=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)off+=A[i][j]**2;if(off<1e-22)break;
+    for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){
+      if(Math.abs(A[p][q])<1e-16)continue;
+      const th=(A[q][q]-A[p][p])/(2*A[p][q]),t=(th<0?-1:1)/(Math.abs(th)+Math.sqrt(th*th+1)),c=1/Math.sqrt(t*t+1),s=t*c;
+      for(let k=0;k<n;k++){const u=A[k][p],v=A[k][q];A[k][p]=c*u-s*v;A[k][q]=s*u+c*v}
+      for(let k=0;k<n;k++){const u=A[p][k],v=A[q][k];A[p][k]=c*u-s*v;A[q][k]=s*u+c*v}
+      for(let k=0;k<n;k++){const u=V[k][p],v=V[k][q];V[k][p]=c*u-s*v;V[k][q]=s*u+c*v}
+    }
+  }
+  return{vals:A.map((r,i)=>r[i]),vecs:V};
+}
+const COV=Array.from({length:D},(_,a)=>Array.from({length:D},(_,b)=>X.reduce((s,x)=>s+x[a]*x[b],0)/(N-1)));
+const EG=jacobi(COV),ordIdx=EG.vals.map((v,i)=>i).sort((a,b)=>EG.vals[b]-EG.vals[a]);
+const totVar=EG.vals.reduce((a,b)=>a+b,0);
+const PCV=ordIdx.slice(0,2).map(i=>EG.vals[i]/totVar);
+const PSG=[];
+const PCS=ordIdx.slice(0,2).map((i,q)=>{
+  const sc=X.map(x=>x.reduce((s,v,j)=>s+v*EG.vecs[j][i],0));
+  const m=sc.reduce((a,b)=>Math.abs(b)>Math.abs(a)?b:a,0);
+  PSG[q]=m<0?-1:1;return m<0?sc.map(v=>-v):sc;
+});
+const FITS={};for(let k=2;k<=5;k++){const f=k===3?{...best}:fitK(k);f.sil=silhouette(f.lab,k);FITS[k]=f}
+function urutan(k){
+  const f=FITS[k];
+  if(k===3)return{[tinggi]:0,[rendah]:1,[ters]:2};
+  const cm=c=>f.C[c].reduce((a,b)=>a+b,0)/D;
+  const o=[...Array(k).keys()].sort((a,b)=>cm(b)-cm(a));
+  return Object.fromEntries(o.map((c,i)=>[c,i]));
+}
+
+const COL=["#155eef","#7c3aed","#0e9384","#d92d20","#dc6803"];
+const fmt=(v,d)=>v.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d});
+function drawClust(k){
+  const f=FITS[k],o=urutan(k),lab=f.lab.map(l=>o[l]);
+  const cnt=Array(k).fill(0);lab.forEach(l=>cnt[l]++);
+  $("kpi").innerHTML=[[fmt(f.sil,3),"Silhouette Score"],[fmt(f.inertia,3),"Inertia"],[f.nit,"Iterasi"],[cnt.join(" / "),"Anggota cluster"]].map(a=>'<div class="kpi"><b>'+a[0]+'</b><span>'+a[1]+'</span></div>').join("");
+  const mx=Math.max(...cnt),w=440/k;
+  let s='<line x1="30" x2="510" y1="250" y2="250" class="ax"/>';
+  cnt.forEach((c,i)=>{const h=c/mx*190,cx=40+(i+.5)*w;
+    s+='<rect x="'+(cx-34)+'" y="'+(250-h)+'" width="68" height="'+h+'" rx="4" fill="'+COL[i]+'"/><text x="'+cx+'" y="'+(242-h)+'" class="tv" text-anchor="middle">'+c+'</text><text x="'+cx+'" y="274" class="tl" text-anchor="middle">Cluster '+(i+1)+'</text>'});
+  $("cbar").innerHTML=s;
+  s='';
+  [0,.25,.5,.75,1].forEach(g=>{const y=250-g*200;s+='<line x1="60" x2="510" y1="'+y+'" y2="'+y+'" class="ax"/><text x="50" y="'+(y+4)+'" class="tl" text-anchor="end">'+fmt(g,2)+'</text>'});
+  [2,3,4,5].forEach((kk,i)=>{const v=FITS[kk].sil,h=v*200,cx=60+(i+.5)*112;
+    s+='<rect x="'+(cx-34)+'" y="'+(250-h)+'" width="68" height="'+h+'" rx="4" class="'+(kk===k?"sel":"dim")+'"/><text x="'+cx+'" y="'+(242-h)+'" class="tv" text-anchor="middle">'+fmt(v,3)+'</text><text x="'+cx+'" y="274" class="tl" text-anchor="middle">K='+kk+'</text>'});
+  $("sbar").innerHTML=s;
+  const xs=PCS[0],ys=PCS[1],xa=xs,ya=ys,xm=Math.min(...xa),xM=Math.max(...xa),ym=Math.min(...ya),yM=Math.max(...ya);
+  const px=v=>80+(v-xm)/(xM-xm)*510,py=v=>350-(v-ym)/(yM-ym)*320;
+  s='<line x1="60" x2="60" y1="20" y2="360" class="ax"/><line x1="60" x2="620" y1="360" y2="360" class="ax"/>'+
+    '<text x="340" y="396" class="tl" text-anchor="middle">PC1 ('+fmt(PCV[0]*100,1)+'% varians)</text>'+
+    '<text transform="translate(18 190) rotate(-90)" class="tl" text-anchor="middle">PC2 ('+fmt(PCV[1]*100,1)+'%)</text>';
+  lab.forEach((l,i)=>{const x=px(xs[i]),y=py(ys[i]);
+    s+='<circle cx="'+x+'" cy="'+y+'" r="6" fill="'+COL[l]+'" fill-opacity=".92"/>';
+    if(cnt[l]<=3){const r=x<330;s+='<text x="'+(r?x+12:x-12)+'" y="'+(y+4)+'" class="pl" text-anchor="'+(r?"start":"end")+'">'+prov[i]+'</text>'}});
+  $("pca").innerHTML=s;
+}
+$("ksel").onchange=e=>drawClust(+e.target.value);
+
+drawTable();drawChart();drawClust(3);
+$("go").onclick=()=>{
+  const v=FITUR.map((_,j)=>Math.max(0,parseFloat($("f"+j).value)||0));
+  const c=predict(v);const r=$("res");show("res");
+  r.textContent="Termasuk Cluster "+c+" (kategori "+KAT[c]+")";r.style.display="block";
+};
+$("ksel").value="3";
+}
+function show(n){
+  const m={res:"res",clu:"pclu",vis:"pvis"},b={res:"go",clu:"bclu",vis:"bvis"};
+  Object.keys(m).forEach(k=>{$(m[k]).style.display=k===n?"block":"none";$(b[k]).classList.toggle("act",k===n)});
+  $("kwrap").style.display=(n==="clu"||n==="vis")?"block":"none";
+}
+$("bclu").onclick=()=>show("clu");$("bvis").onclick=()=>show("vis");
+const num=v=>{if(typeof v==="number")return v;if(typeof v==="string"){const t=v.trim();if(/^[-–—]$/.test(t))return 0;if(/^\d{1,3}([.,]\d{3})+$/.test(t))return parseInt(t.replace(/[.,]/g,''),10);if(/^\d+$/.test(t))return parseInt(t,10)}return null};
+function fail(m){const e=$("err");e.textContent=m;e.style.display="block";$("result").style.display="none"}
+function parse(a,name,size){
+  $("err").style.display="none";
+  const h=a[0]||[];let last=h.length-1;while(last>0&&(h[last]==null||h[last]===""))last--;
+  const D=last;if(D<2)return fail("Kolom tidak cukup. Baris pertama harus header: Provinsi lalu minimal 2 kolom angka.");
+  const F=h.slice(1,D+1).map(x=>String(x).split(" - ").pop().trim());
+  const prov=[],M=[],skip=[];
+  a.slice(1).forEach(r=>{
+    const n=r[0];if(typeof n!=="string"||!n.trim()||/^(indonesia|total|jumlah|keterangan)$/i.test(n.trim()))return;
+    const v=[];for(let j=1;j<=D;j++)v.push(num(r[j]));
+    if(v.some(x=>x===null)){if(r.slice(1,D+1).some(x=>x!=null&&x!==""))skip.push(n.trim());return}
+    prov.push(n.trim());M.push(v);
+  });
+  if(M.length<6)return fail("Data terlalu sedikit ("+M.length+" baris valid). Minimal 6 provinsi dibutuhkan untuk clustering.");
+  const c=$("fchip");c.style.display="flex";
+  c.innerHTML='<span>📄 '+name+'</span><small>'+(size>1024?(size/1024).toFixed(1)+" KB":size+" B")+'</small><b id="fx" title="Hapus">×</b>';
+  $("fx").onclick=reset;
+  $("prev").innerHTML="<tr><th></th><th>Provinsi</th>"+F.map(f=>"<th>"+f+"</th>").join("")+"</tr>"+
+    prov.map((p,i)=>"<tr><td>"+i+"</td><td>"+p+"</td>"+M[i].map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("");
+  $("result").style.display="block";
+  if(skip.length){const e=$("err");e.textContent=skip.length+" baris dilewati karena ada nilai kosong atau bukan angka: "+skip.join(", ");e.style.display="block"}
+  try{build(prov,M,F);show(null)}catch(e){return fail("Gagal memproses data: "+e.message)}
+  $("prevh").scrollIntoView({behavior:"smooth"});
+}
+function reset(){$("fchip").style.display="none";$("result").style.display="none";$("err").style.display="none";$("file").value=""}
+function handle(f){
+  if(!f)return;
+  const fr=new FileReader();
+  fr.onload=e=>{let a;try{const wb=XLSX.read(e.target.result,{type:"array"});a=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:null})}catch(x){return fail("File tidak bisa dibaca. Pastikan formatnya .xlsx, .xls atau .csv.")}parse(a,f.name,f.size)};
+  fr.readAsArrayBuffer(f);
+}
+$("file").onchange=e=>handle(e.target.files[0]);
+const up=$("up");
+["dragover","dragenter"].forEach(t=>up.addEventListener(t,e=>{e.preventDefault();up.classList.add("drag")}));
+["dragleave","drop"].forEach(t=>up.addEventListener(t,e=>{e.preventDefault();up.classList.remove("drag")}));
+up.addEventListener("drop",e=>handle(e.dataTransfer.files[0]));
+</script>
+<script>
+document.querySelectorAll("#result h2").forEach(h=>{
+  const d=document.createElement("details"),m=document.createElement("summary");
+  d.open=true;h.before(d);
+  let n=h.nextSibling;
+  m.append(h);d.append(m);
+  while(n&&!(n.nodeType===1&&(n.tagName==="H2"||["result","kwrap","pclu","pvis"].includes(n.id)))){const x=n.nextSibling;d.append(n);n=x}
+});
+[["bclu","#pclu"],["bvis","#pvis"]].forEach(([b,t])=>document.getElementById(b).addEventListener("click",()=>{document.querySelector(t+" details").open=true}));
+</script>
+</body>
+</html>
